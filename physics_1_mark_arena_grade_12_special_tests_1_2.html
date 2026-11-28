@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics 1-Mark Arena | Grade 12 Special Tests 1 & 2</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            arena: {
+              bg: '#080c16',
+              card: '#111827',
+              surface: '#1a2235',
+              border: '#27324a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX for Crisp Physics Equations & Units -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+
+  <style>
+    /* Custom Game Animations & Tactile Card Polish */
+    body {
+      background-color: #080c16;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.10) 0%, transparent 45%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      70% { transform: scale(1.015); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      50% { box-shadow: 0 0 20px 4px rgba(99, 102, 241, 0.25); }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shakeWrong 0.38s ease-in-out;
+    }
+
+    .animate-float-up {
+      animation: floatUp 0.25s ease-out forwards;
+    }
+
+    .tactile-btn {
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tactile-btn:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .streak-fire {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Inline Blank Pill inside Fill-in-the-Blank Prompts */
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      padding: 2px 12px;
+      margin: 0 4px;
+      border-bottom: 2.5px dashed #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+      color: #c7d2fe;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .blank-slot.correct {
+      border-bottom-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .blank-slot.wrong {
+      border-bottom-style: solid;
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080c16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27324a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4b6e;
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+
+  <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-arena-bg/85 border-b border-arena-border">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand / Return Home -->
+      <button id="headerHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">Physics 1-Mark Arena</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">G12 S01–S02</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Dr Vince's Grade 12 Objective Engine (80 Qs)</p>
+        </div>
+      </button>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Mistake Bank Quick Drawer Trigger -->
+        <button id="headerMistakeBtn" type="button" title="View Mistake Bank"
+          class="tactile-btn flex items-center gap-1.5 px-3 py-2 rounded-xl bg-arena-surface hover:bg-slate-800 border border-arena-border text-xs sm:text-sm font-semibold text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span>Mistakes</span>
+          <span id="headerMistakeCount" class="font-mono text-xs px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">0</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" type="button" title="Toggle Arcade Sound Effects"
+          class="tactile-btn p-2.5 rounded-xl bg-arena-surface hover:bg-slate-800 border border-arena-border text-slate-300 hover:text-white">
+          <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Abort / Exit Run Button (Visible only during active quiz) -->
+        <button id="abortRunBtn" type="button" class="hidden tactile-btn px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs sm:text-sm font-semibold text-rose-300">
+          Exit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: ARENA LOBBY (START SCREEN) ==================== -->
+    <section id="lobbyView" class="space-y-6 animate-pop">
+
+      <!-- Hero Stats Overview -->
+      <div class="rounded-2xl bg-gradient-to-br from-arena-card via-arena-card to-indigo-950/40 border border-arena-border p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Interactive 1-Mark Mastery
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Grade 12 Physics Special Tests 1 & 2
+            </h1>
+            <p class="text-sm text-slate-400 mt-1 max-w-xl">
+              Every objective format—True/False, Fill-in-the-Blanks, and 3-Option MCQ—playable as fast tactile tap cards or authentic 40-mark timed exams.
+            </p>
+          </div>
+
+          <!-- Quick Career Stats -->
+          <div class="grid grid-cols-3 gap-2.5 shrink-0">
+            <div class="rounded-xl bg-arena-surface/90 border border-arena-border px-3 py-2.5 text-center">
+              <div id="statMastered" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400">0/80</div>
+              <div class="text-[11px] font-medium text-slate-400">Mastered</div>
+            </div>
+            <div class="rounded-xl bg-arena-surface/90 border border-arena-border px-3 py-2.5 text-center">
+              <div id="statBestXp" class="font-mono text-lg sm:text-xl font-extrabold text-amber-400">0</div>
+              <div class="text-[11px] font-medium text-slate-400">Best XP</div>
+            </div>
+            <div class="rounded-xl bg-arena-surface/90 border border-arena-border px-3 py-2.5 text-center">
+              <div id="statMistakes" class="font-mono text-lg sm:text-xl font-extrabold text-rose-400">0</div>
+              <div class="text-[11px] font-medium text-slate-400">Mistakes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Selector Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Arcade Game Mode -->
+        <button id="modeArcadeBtn" type="button"
+          class="tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/10 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎮</span>
+                <h2 class="font-extrabold text-base sm:text-lg text-white">Arcade Game Mode</h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Tactile tap cards for all types, XP combo streaks (<span class="font-mono text-amber-300">1x–4x</span>), instant concept explanations, & optional 3-Hearts survival.
+              </p>
+            </div>
+            <span id="modeArcadeCheck" class="w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+          </div>
+        </button>
+
+        <!-- 40-Mark Timed Exam Simulation -->
+        <button id="modeExamBtn" type="button"
+          class="tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-arena-border bg-arena-card hover:border-slate-600 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">⏱️</span>
+                <h2 class="font-extrabold text-base sm:text-lg text-white">40-Mark Timed Exam</h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Authentic 40-mark paper (10 T/F + 15 Blanks + 15 MCQ) in 45 mins. Aim for <span class="text-emerald-400 font-semibold">Pass ≥ 86%</span> or <span class="text-amber-400 font-semibold">Distinction ≥ 95%</span>.
+              </p>
+            </div>
+            <span id="modeExamCheck" class="w-6 h-6 rounded-full border border-slate-600 text-transparent flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Configuration & Filters Panel -->
+      <div class="rounded-2xl bg-arena-card border border-arena-border p-5 sm:p-6 space-y-5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Arena Deck & Rules</h3>
+          <span id="filteredPoolBadge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            80 Questions Ready
+          </span>
+        </div>
+
+        <!-- Filter Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Test Set Filter -->
+          <div>
+            <label for="filterSet" class="block text-xs font-semibold text-slate-400 mb-1.5">Test Paper Set</label>
+            <select id="filterSet" class="w-full rounded-xl bg-arena-surface border border-arena-border px-3.5 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Special Tests (80 Qs)</option>
+              <option value="S01">Special Test 1 • 24_G12_S01 (40 Qs)</option>
+              <option value="S02">Special Test 2 • 24_G12_S02 (40 Qs)</option>
+            </select>
+          </div>
+
+          <!-- Question Type Filter -->
+          <div id="typeFilterContainer">
+            <label for="filterType" class="block text-xs font-semibold text-slate-400 mb-1.5">Objective Format</label>
+            <select id="filterType" class="w-full rounded-xl bg-arena-surface border border-arena-border px-3.5 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Formats (Mixed)</option>
+              <option value="tf">1. True / False (20 Qs)</option>
+              <option value="fb">2. Fill in the Blanks (30 Qs)</option>
+              <option value="mc">3. Multiple Choice A/B/C (30 Qs)</option>
+            </select>
+          </div>
+
+          <!-- Chapter Filter -->
+          <div id="chapterFilterContainer">
+            <label for="filterChapter" class="block text-xs font-semibold text-slate-400 mb-1.5">Physics Chapter (1–13)</label>
+            <select id="filterChapter" class="w-full rounded-xl bg-arena-surface border border-arena-border px-3.5 py-2.5 text-sm font-medium text-white focus:outline-none focus:border-indigo-500">
+              <option value="ALL">All Chapters (Ch 1–13)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Toggles Row: Fill-in-the-Blank Style & Survival Hearts -->
+        <div class="pt-2 border-t border-arena-border/80 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Fill-in-the-Blank Mode Toggle -->
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-arena-surface/70 border border-arena-border">
+            <div class="pr-2">
+              <div class="text-sm font-bold text-white">Fill-in-the-Blank Input</div>
+              <div id="blankStyleDesc" class="text-xs text-slate-400">4-Chip Game Mode (Tap to complete)</div>
+            </div>
+            <button id="toggleBlankStyleBtn" type="button" role="switch" aria-checked="true"
+              class="tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0">
+              4-Chip Tap
+            </button>
+          </div>
+
+          <!-- 3-Hearts Survival Toggle (Arcade Only) -->
+          <div id="survivalToggleCard" class="flex items-center justify-between p-3.5 rounded-xl bg-arena-surface/70 border border-arena-border">
+            <div class="pr-2">
+              <div class="text-sm font-bold text-white">3-Hearts Survival</div>
+              <div class="text-xs text-slate-400">3 mistakes ends the arcade run</div>
+            </div>
+            <button id="toggleSurvivalBtn" type="button" role="switch" aria-checked="false"
+              class="tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+              Off ❤️❤️❤️
+            </button>
+          </div>
+        </div>
+
+        <!-- Launch & Drill Action Buttons -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <button id="startArenaBtn" type="button"
+            class="tactile-btn flex-1 py-4 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-base shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+            <span id="startArenaBtnText">Start Arcade Run (80 Qs)</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+
+          <button id="drillMistakesBtn" type="button" disabled
+            class="tactile-btn py-4 px-5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:pointer-events-none border border-rose-500/40 text-rose-300 font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>🎯 Drill Mistakes</span>
+            <span id="drillMistakesBadge" class="font-mono text-xs px-2 py-0.5 rounded-md bg-rose-500/30 text-white">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Legend -->
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-500">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-arena-surface border border-arena-border text-slate-300 font-mono">1–4</kbd> Select Option / Chip</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-arena-surface border border-arena-border text-slate-300 font-mono">A B C</kbd> MCQ Choice</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-arena-surface border border-arena-border text-slate-300 font-mono">T / F</kbd> True or False</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-arena-surface border border-arena-border text-slate-300 font-mono">Enter</kbd> Next Question</span>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE ARENA / EXAM PLAY ==================== -->
+    <section id="playView" class="hidden space-y-5">
+
+      <!-- Top HUD Bar -->
+      <div class="rounded-2xl bg-arena-card border border-arena-border p-4 shadow-lg space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Progress Counter -->
+          <div class="flex items-center gap-2.5">
+            <span id="hudProgressText" class="font-mono text-sm sm:text-base font-extrabold text-white">Q 1 / 40</span>
+            <span id="hudModeBadge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              Arcade
+            </span>
+          </div>
+
+          <!-- Dynamic Stats (XP + Combo + Hearts OR Exam Timer) -->
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Survival Hearts (if enabled) -->
+            <div id="hudHeartsBox" class="hidden flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-sm">
+              <span id="hudHeartsText">❤️❤️❤️</span>
+            </div>
+
+            <!-- Combo Streak Badge (Arcade) -->
+            <div id="hudComboBox" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-arena-surface border border-arena-border text-xs sm:text-sm font-mono font-bold text-slate-300">
+              <span>🔥</span>
+              <span id="hudComboText">1x</span>
+            </div>
+
+            <!-- XP Score (Arcade) -->
+            <div id="hudXpBox" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-xs sm:text-sm font-mono font-extrabold text-indigo-300">
+              <span id="hudXpText">0 XP</span>
+            </div>
+
+            <!-- Countdown Timer (Exam Mode) -->
+            <div id="hudTimerBox" class="hidden flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs sm:text-sm font-mono font-extrabold text-amber-300">
+              <span>⏱️</span>
+              <span id="hudTimerText">45:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-arena-surface overflow-hidden">
+          <div id="hudProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-300" style="width: 2.5%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="questionCard" class="rounded-2xl bg-arena-card border border-arena-border p-5 sm:p-7 shadow-xl space-y-6 animate-pop">
+        <!-- Question Meta Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qSetBadge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-arena-surface text-slate-300 border border-arena-border">
+              24_G12_S01
+            </span>
+            <span id="qChapterBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              Ch 1: Rotational Motion
+            </span>
+            <span id="qTypeBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              1 Mark • True / False
+            </span>
+          </div>
+
+          <!-- Per-Question Quick Toggle for Fill-in-the-Blank (4-Chip vs Type-In) -->
+          <button id="inGameBlankSwitchBtn" type="button"
+            class="hidden tactile-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30">
+            Switch to Type-In ⌨️
+          </button>
+        </div>
+
+        <!-- Question Text Prompt -->
+        <div id="qPromptText" class="text-lg sm:text-2xl font-bold text-white leading-relaxed">
+          Loading question...
+        </div>
+
+        <!-- Interactive Input Container (Rendered dynamically per question type) -->
+        <div id="answerZone" class="space-y-3">
+          <!-- Tactile buttons injected via JS -->
+        </div>
+
+        <!-- Instant Feedback & Concept Explanation Drawer -->
+        <div id="feedbackDrawer" class="hidden rounded-xl p-4 sm:p-5 border space-y-3 animate-float-up">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="feedbackIcon" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm shrink-0">✓</span>
+              <div>
+                <h4 id="feedbackTitle" class="font-extrabold text-base sm:text-lg">Correct!</h4>
+                <p id="feedbackCorrectAnswer" class="text-xs sm:text-sm font-medium opacity-90 hidden"></p>
+              </div>
+            </div>
+            <span id="feedbackPointsBadge" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">+100 XP</span>
+          </div>
+
+          <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-black/25 rounded-lg p-3 border border-white/5">
+            Explanation text goes here.
+          </p>
+
+          <div class="pt-1 flex justify-end">
+            <button id="nextQuestionBtn" type="button"
+              class="tactile-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+              <span id="nextQuestionBtnLabel">Next Question</span>
+              <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Enter</kbd>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & SUMMARY SCREEN ==================== -->
+    <section id="resultsView" class="hidden space-y-6 animate-pop">
+      <div class="rounded-2xl bg-arena-card border border-arena-border p-6 sm:p-8 text-center space-y-5 shadow-2xl relative overflow-hidden">
+        <!-- Grade / Rank Badge -->
+        <div id="resRankBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+          Arena Complete
+        </div>
+
+        <div>
+          <h2 id="resHeadline" class="text-2xl sm:text-4xl font-black text-white tracking-tight">
+            Session Complete!
+          </h2>
+          <p id="resSubtitle" class="text-sm text-slate-400 mt-1">
+            Here is your 1-mark objective breakdown.
+          </p>
+        </div>
+
+        <!-- 4-Metric Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="rounded-xl bg-arena-surface border border-arena-border p-3.5">
+            <div id="resScoreMarks" class="font-mono text-2xl font-black text-white">36 / 40</div>
+            <div class="text-xs text-slate-400 mt-0.5">Marks Earned</div>
+          </div>
+          <div class="rounded-xl bg-arena-surface border border-arena-border p-3.5">
+            <div id="resAccuracy" class="font-mono text-2xl font-black text-emerald-400">90%</div>
+            <div class="text-xs text-slate-400 mt-0.5">Accuracy</div>
+          </div>
+          <div class="rounded-xl bg-arena-surface border border-arena-border p-3.5">
+            <div id="resTotalXp" class="font-mono text-2xl font-black text-indigo-400">4,250</div>
+            <div class="text-xs text-slate-400 mt-0.5">Total XP</div>
+          </div>
+          <div class="rounded-xl bg-arena-surface border border-arena-border p-3.5">
+            <div id="resMaxStreak" class="font-mono text-2xl font-black text-amber-400">12🔥</div>
+            <div class="text-xs text-slate-400 mt-0.5">Best Streak</div>
+          </div>
+        </div>
+
+        <!-- Chapter Performance Breakdown -->
+        <div class="text-left pt-3 border-t border-arena-border space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Performance by Chapter</h3>
+          <div id="resChapterBreakdown" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Post-Run Action Buttons -->
+        <div class="pt-3 flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="resDrillMissedBtn" type="button"
+            class="tactile-btn hidden px-5 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow-lg shadow-rose-600/25">
+            🎯 Drill Missed Questions (<span id="resMissedCount">0</span>)
+          </button>
+          <button id="resPlayAgainBtn" type="button"
+            class="tactile-btn px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25">
+            ↻ Play Again
+          </button>
+          <button id="resLobbyBtn" type="button"
+            class="tactile-btn px-6 py-3.5 rounded-xl bg-arena-surface hover:bg-slate-800 border border-arena-border text-slate-200 font-bold text-sm">
+            Back to Lobby
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOM MODAL OVERLAY (NO ALERT/CONFIRM) ==================== -->
+  <div id="customModalOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-arena-card border border-arena-border p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-extrabold text-white">Modal Title</h3>
+        <button id="modalCloseX" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-arena-surface">
+          ✕
+        </button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-300 space-y-3 max-h-[60vh] overflow-y-auto">
+        <!-- Dynamic modal content -->
+      </div>
+      <div id="modalFooter" class="pt-2 flex flex-wrap justify-end gap-2.5">
+        <!-- Dynamic modal buttons -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ENGINE ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. CHAPTER DEFINITIONS (GRADE 12 PHYSICS CHAPTERS 1 TO 13)
+     * ============================================================================
+     */
+    const CHAPTERS = {
+      1: "Ch 1: Rotational Motion",
+      2: "Ch 2: Fluid Dynamics",
+      3: "Ch 3: Energy Demand & Resources",
+      4: "Ch 4: Heat Transfer & Thermodynamics",
+      5: "Ch 5: Sound Waves & Acoustics",
+      6: "Ch 6: Optical Instruments & Human Eye",
+      7: "Ch 7: Wave Optics & Interference",
+      8: "Ch 8: Capacitors & Capacitance",
+      9: "Ch 9: Electric Current & Heating Effects",
+      10: "Ch 10: Electromagnetism & AC Generators",
+      11: "Ch 11: Electronics, Optoelectronics & Logic",
+      12: "Ch 12: Communication Systems",
+      13: "Ch 13: Modern Physics (Nuclear & Relativity)"
+    };
+
+    /**
+     * ============================================================================
+     * 2. COMPLETE QUESTION BANK: DR VINCE'S SPECIAL TESTS 1 & 2 (80 QUESTIONS)
+     *    - Cleaned OCR/math formatting with KaTeX LaTeX strings ($...$)
+     *    - Every Fill-in-the-Blank includes 3 smart distractors for 4-Chip Game Mode
+     *      plus accepted normalized variants for Type-In Exam Mode.
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ==================== SPECIAL TEST 1 (24_G12_S01) ====================
+      // --- Section 1: True / False (10 Marks) ---
+      {
+        id: "S01-TF-01",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 1,
+        type: "tf",
+        prompt: "The tangential velocity is the same for all the points in a rotating rigid body.",
+        answer: "False",
+        explanation: "Tangential velocity $v = r\\omega$ depends on the distance $r$ from the axis of rotation; only angular velocity $\\omega$ is the same for all points."
+      },
+      {
+        id: "S01-TF-02",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 2,
+        type: "tf",
+        prompt: "The larger the area of the section of a pipe, the greater the speed of the fluid at that section.",
+        answer: "False",
+        explanation: "By the equation of continuity ($A_1 v_1 = A_2 v_2$), fluid speed is inversely proportional to cross-sectional area."
+      },
+      {
+        id: "S01-TF-03",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 4,
+        type: "tf",
+        prompt: "Heat conduction may not occur in liquids.",
+        answer: "False",
+        explanation: "Heat conduction can occur in solids, liquids, and gases, though convection is the primary transfer mechanism in fluids."
+      },
+      {
+        id: "S01-TF-04",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 5,
+        type: "tf",
+        prompt: "The frequency of a dog whistle is less than $20\\text{ kHz}$.",
+        answer: "False",
+        explanation: "A dog whistle emits ultrasonic waves with frequencies above $20\\text{ kHz}$ ($20,000\\text{ Hz}$), beyond the upper limit of human hearing."
+      },
+      {
+        id: "S01-TF-05",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 6,
+        type: "tf",
+        prompt: "The ciliary muscles can vary the position of the eyelens.",
+        answer: "False",
+        explanation: "Ciliary muscles adjust the curvature/thickness (and therefore focal length and optical power) of the eyelens, not its position."
+      },
+      {
+        id: "S01-TF-06",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 8,
+        type: "tf",
+        prompt: "If a conductor is given some charge its potential will also change.",
+        answer: "True",
+        explanation: "Electric potential of a conductor is directly proportional to its charge ($V = Q / C$)."
+      },
+      {
+        id: "S01-TF-07",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 9,
+        type: "tf",
+        prompt: "The terminal voltage of a battery is a closed-circuit voltage.",
+        answer: "True",
+        explanation: "Terminal voltage ($V = E - Ir$) is the potential difference across the terminals when current flows in a closed circuit."
+      },
+      {
+        id: "S01-TF-08",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 10,
+        type: "tf",
+        prompt: "The alternating current is relatively easy to change the voltage of the current.",
+        answer: "True",
+        explanation: "AC voltage can be efficiently stepped up or stepped down using electromagnetic transformers."
+      },
+      {
+        id: "S01-TF-09",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 11,
+        type: "tf",
+        prompt: "The LED consists of a p-n junction diode.",
+        answer: "True",
+        explanation: "A Light-Emitting Diode (LED) is a specialized forward-biased p-n junction semiconductor diode."
+      },
+      {
+        id: "S01-TF-10",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 13,
+        type: "tf",
+        prompt: "The gamma rays can be deflected by a magnetic field.",
+        answer: "False",
+        explanation: "Gamma rays are uncharged high-energy photons ($q = 0$) and pass undeflected through electric and magnetic fields."
+      },
+
+      // --- Section 2: Fill in the Blanks (15 Marks) ---
+      {
+        id: "S01-FB-01",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 1,
+        type: "fb",
+        prompt: "For uniform circular motion, the acceleration is ______ acceleration.",
+        answer: "centripetal",
+        accepted: ["centripetal", "radial"],
+        distractors: ["tangential", "angular", "gravitational"],
+        explanation: "In uniform circular motion, speed is constant so tangential acceleration is zero, leaving only radial/centripetal acceleration ($a_c = v^2/r$)."
+      },
+      {
+        id: "S01-FB-02",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 2,
+        type: "fb",
+        prompt: "______ can be thought of as a measure of a fluid's thickness.",
+        answer: "Viscosity",
+        accepted: ["viscosity"],
+        distractors: ["Density", "Surface tension", "Buoyancy"],
+        explanation: "Viscosity measures a fluid's internal resistance to flow—commonly described as its 'thickness' (e.g., honey vs. water)."
+      },
+      {
+        id: "S01-FB-03",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 3,
+        type: "fb",
+        prompt: "______ is the main constituent of fossil fuels.",
+        answer: "Carbon",
+        accepted: ["carbon"],
+        distractors: ["Nitrogen", "Oxygen", "Uranium"],
+        explanation: "Fossil fuels (coal, petroleum, natural gas) are hydrocarbons composed primarily of carbon."
+      },
+      {
+        id: "S01-FB-04",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 4,
+        type: "fb",
+        prompt: "______ force drives the natural convection of air.",
+        answer: "Buoyant",
+        accepted: ["buoyant", "buoyancy"],
+        distractors: ["Centripetal", "Viscous", "Magnetic"],
+        explanation: "Warm air expands, becomes less dense, and rises due to the upward buoyant force, driving natural convection currents."
+      },
+      {
+        id: "S01-FB-05",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 5,
+        type: "fb",
+        prompt: "The minimum intensity of sound that can be heard by humans is ______.",
+        answer: "$10^{-12}\\text{ W m}^{-2}$",
+        accepted: ["10^-12 w m^-2", "10-12 w m-2", "10^-12 w/m^2", "1e-12 w m-2", "10^-12"],
+        distractors: ["$10^{-6}\\text{ W m}^{-2}$", "$1\\text{ W m}^{-2}$", "$10^{-10}\\text{ W m}^{-2}$"],
+        explanation: "The threshold of human hearing ($0\\text{ dB}$) corresponds to a sound intensity $I_0 = 10^{-12}\\text{ W m}^{-2}$."
+      },
+      {
+        id: "S01-FB-06",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 6,
+        type: "fb",
+        prompt: "The pupil in the human eye is similar to the ______ in the camera.",
+        answer: "aperture",
+        accepted: ["aperture"],
+        distractors: ["shutter", "film", "focusing ring"],
+        explanation: "Both the eye's pupil and the camera's aperture are the circular openings through which light enters."
+      },
+      {
+        id: "S01-FB-07",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 7,
+        type: "fb",
+        prompt: "Constructive interference results in ______ fringes.",
+        answer: "bright",
+        accepted: ["bright"],
+        distractors: ["dark", "invisible", "polarized"],
+        explanation: "When waves arrive in phase, their amplitudes reinforce each other to produce bright interference fringes."
+      },
+      {
+        id: "S01-FB-08",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 8,
+        type: "fb",
+        prompt: "In a capacitor, a/an ______ is inserted between its two conductors.",
+        answer: "dielectric",
+        accepted: ["dielectric", "insulator"],
+        distractors: ["semiconductor", "inductor", "electrolyte"],
+        explanation: "An insulating dielectric material is placed between capacitor plates to prevent charge leakage and increase capacitance."
+      },
+      {
+        id: "S01-FB-09",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 9,
+        type: "fb",
+        prompt: "Batteries are connected in ______ to get maximum resultant emf.",
+        answer: "series-aiding",
+        accepted: ["series-aiding", "series aiding"],
+        distractors: ["series-opposing", "parallel", "short-circuit"],
+        explanation: "In a series-aiding connection, individual emfs add together ($E_{\\text{total}} = E_1 + E_2 + \\dots$) for maximum emf."
+      },
+      {
+        id: "S01-FB-10",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 9,
+        type: "fb",
+        prompt: "Batteries are connected in ______ to get minimum resultant emf.",
+        answer: "series-opposing",
+        accepted: ["series-opposing", "series opposing"],
+        distractors: ["series-aiding", "parallel", "open-circuit"],
+        explanation: "In a series-opposing connection, emfs oppose each other ($E_{\\text{total}} = |E_1 - E_2|$), yielding minimum resultant emf."
+      },
+      {
+        id: "S01-FB-11",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 10,
+        type: "fb",
+        prompt: "AC generators are also called ______.",
+        answer: "alternators",
+        accepted: ["alternators", "alternator"],
+        distractors: ["transformers", "rectifiers", "commutators"],
+        explanation: "Because they produce alternating current, AC generators are commonly known as alternators."
+      },
+      {
+        id: "S01-FB-12",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 10,
+        type: "fb",
+        prompt: "Every time the coil of the generator turns through ______, the current reverses its direction.",
+        answer: "$180^\\circ$",
+        accepted: ["180", "180°", "180 degrees", "half a revolution"],
+        distractors: ["$90^\\circ$", "$360^\\circ$", "$45^\\circ$"],
+        explanation: "Each half-rotation ($180^\\circ$ or $\\pi\\text{ rad}$) reverses the vertical motion of the coil sides through the magnetic field, reversing current direction."
+      },
+      {
+        id: "S01-FB-13",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 11,
+        type: "fb",
+        prompt: "The resistance of semiconductors ______ when the temperature increases.",
+        answer: "decreases",
+        accepted: ["decreases", "decrease"],
+        distractors: ["increases", "remains constant", "doubles"],
+        explanation: "Higher temperatures free more charge carriers (electrons and holes) in semiconductors, lowering their electrical resistance."
+      },
+      {
+        id: "S01-FB-14",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 12,
+        type: "fb",
+        prompt: "The ______ of a radio receiver is a variable capacitor.",
+        answer: "tuner",
+        accepted: ["tuner", "tuning capacitor"],
+        distractors: ["antenna", "speaker", "demodulator"],
+        explanation: "The tuner adjusts the LC circuit's resonant frequency using a variable capacitor to select the desired radio station."
+      },
+      {
+        id: "S01-FB-15",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 13,
+        type: "fb",
+        prompt: "The parent and the daughter nuclei have the same atomic number for the ______ decay.",
+        answer: "gamma",
+        accepted: ["gamma"],
+        distractors: ["alpha", "beta-minus", "beta-plus"],
+        explanation: "Gamma decay releases only electromagnetic energy ($\\gamma$ photon), leaving both atomic number $Z$ and mass number $A$ unchanged."
+      },
+
+      // --- Section 3: Multiple Choice (15 Marks, Options A, B, C) ---
+      {
+        id: "S01-MC-01",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 1,
+        type: "mc",
+        prompt: "For a slowing disc, the tangential velocity and the centripetal acceleration are ______.",
+        options: [
+          { key: "A", text: "in the same direction" },
+          { key: "B", text: "in the opposite directions" },
+          { key: "C", text: "perpendicular to each other" }
+        ],
+        answer: "C",
+        explanation: "Tangential velocity is always tangent to the circle, whereas centripetal acceleration points radially inward—always perpendicular ($90^\\circ$)."
+      },
+      {
+        id: "S01-MC-02",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 1,
+        type: "mc",
+        prompt: "The limiting speed in a banked curved road will be ______ if the radius is larger.",
+        options: [
+          { key: "A", text: "larger" },
+          { key: "B", text: "smaller" },
+          { key: "C", text: "the same" }
+        ],
+        answer: "A",
+        explanation: "From $v_{\\max} = \\sqrt{r g \\tan\\theta}$, a larger curve radius $r$ permits a larger safe limiting speed."
+      },
+      {
+        id: "S01-MC-03",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 3,
+        type: "mc",
+        prompt: "What principle pulls water into the penstock?",
+        options: [
+          { key: "A", text: "Gravity" },
+          { key: "B", text: "Turbine" },
+          { key: "C", text: "Force of the volume of water" }
+        ],
+        answer: "A",
+        explanation: "Gravity pulls elevated reservoir water downward through the penstock pipe toward the hydroelectric turbine."
+      },
+      {
+        id: "S01-MC-04",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 4,
+        type: "mc",
+        prompt: "In the intake stroke of a gasoline engine, the piston ______.",
+        options: [
+          { key: "A", text: "moves up" },
+          { key: "B", text: "moves down" },
+          { key: "C", text: "does not move" }
+        ],
+        answer: "B",
+        explanation: "During the intake stroke, the piston moves down to expand the cylinder volume and draw in the air-fuel mixture."
+      },
+      {
+        id: "S01-MC-05",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 5,
+        type: "mc",
+        prompt: "If the sound emitting source approaches the stationary observer, the frequency ______.",
+        options: [
+          { key: "A", text: "becomes larger" },
+          { key: "B", text: "becomes smaller" },
+          { key: "C", text: "remains the same" }
+        ],
+        answer: "A",
+        explanation: "By the Doppler effect, wavefronts are compressed ahead of an approaching source, increasing the observed frequency."
+      },
+      {
+        id: "S01-MC-06",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 6,
+        type: "mc",
+        prompt: "Farsightedness may be due to an eyeball which is ______.",
+        options: [
+          { key: "A", text: "too long" },
+          { key: "B", text: "too short" },
+          { key: "C", text: "normal" }
+        ],
+        answer: "B",
+        explanation: "In hyperopia (farsightedness), an eyeball that is too short causes nearby rays to focus behind the retina."
+      },
+      {
+        id: "S01-MC-07",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 7,
+        type: "mc",
+        prompt: "The two points in a wave are in phase if the phase difference is ______.",
+        options: [
+          { key: "A", text: "$2\\pi$" },
+          { key: "B", text: "$0.5\\pi$" },
+          { key: "C", text: "$\\pi$" }
+        ],
+        answer: "A",
+        explanation: "Points separated by integer multiples of $2\\pi$ radians ($0, 2\\pi, 4\\pi, \\dots$) oscillate identically in phase."
+      },
+      {
+        id: "S01-MC-08",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 8,
+        type: "mc",
+        prompt: "If the dielectric is inserted between the conductors of a charged capacitor, the ______ increases.",
+        options: [
+          { key: "A", text: "charge" },
+          { key: "B", text: "potential difference" },
+          { key: "C", text: "capacitance" }
+        ],
+        answer: "C",
+        explanation: "Inserting a dielectric of constant $\\kappa > 1$ multiplies the capacitance by $\\kappa$ ($C = \\kappa C_0$)."
+      },
+      {
+        id: "S01-MC-09",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 8,
+        type: "mc",
+        prompt: "If the distance between the conductors of a charged capacitor is increased, the ______ increases.",
+        options: [
+          { key: "A", text: "charge" },
+          { key: "B", text: "potential difference" },
+          { key: "C", text: "capacitance" }
+        ],
+        answer: "B",
+        explanation: "Increasing separation $d$ reduces capacitance ($C = \\varepsilon A/d$). With constant charge $Q$, potential difference $V = Q/C$ increases."
+      },
+      {
+        id: "S01-MC-10",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 9,
+        type: "mc",
+        prompt: "The resultant emf will be smaller than the individual emfs if the two batteries are in ______.",
+        options: [
+          { key: "A", text: "series aiding" },
+          { key: "B", text: "series opposing" },
+          { key: "C", text: "parallel" }
+        ],
+        answer: "B",
+        explanation: "In series opposing, the net emf is the difference ($E_1 - E_2$), which is smaller than the larger individual emf."
+      },
+      {
+        id: "S01-MC-11",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 9,
+        type: "mc",
+        prompt: "The resultant internal resistance will be smaller if the two batteries are in ______.",
+        options: [
+          { key: "A", text: "series aiding" },
+          { key: "B", text: "series opposing" },
+          { key: "C", text: "parallel" }
+        ],
+        answer: "C",
+        explanation: "Connecting internal resistances in parallel reduces total resistance ($1/r_{\\text{eq}} = 1/r_1 + 1/r_2$)."
+      },
+      {
+        id: "S01-MC-12",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 10,
+        type: "mc",
+        prompt: "To increase the frequency of an AC current, the ______ must be increased.",
+        options: [
+          { key: "A", text: "number of turns" },
+          { key: "B", text: "area of the coil" },
+          { key: "C", text: "rotational speed of the coil" }
+        ],
+        answer: "C",
+        explanation: "AC output frequency ($f = \\omega / 2\\pi$) depends directly on the rotational speed of the generator coil."
+      },
+      {
+        id: "S01-MC-13",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 12,
+        type: "mc",
+        prompt: "An output device is the ______.",
+        options: [
+          { key: "A", text: "microphone" },
+          { key: "B", text: "keyboard" },
+          { key: "C", text: "speaker" }
+        ],
+        answer: "C",
+        explanation: "A speaker converts electrical audio signals into sound output, whereas microphones and keyboards are input devices."
+      },
+      {
+        id: "S01-MC-14",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 13,
+        type: "mc",
+        prompt: "The carbon-12 atom is a ______ isotope.",
+        options: [
+          { key: "A", text: "neutron excess" },
+          { key: "B", text: "proton excess" },
+          { key: "C", text: "stable" }
+        ],
+        answer: "C",
+        explanation: "Carbon-12 ($6$ protons, $6$ neutrons) has a balanced $1:1$ nucleon ratio and is completely non-radioactive (stable)."
+      },
+      {
+        id: "S01-MC-15",
+        set: "S01",
+        setLabel: "Special Test 1 (24_G12_S01)",
+        chapter: 13,
+        type: "mc",
+        prompt: "For an earthbound observer, the height of a train moving at $0.8c$ will seem ______.",
+        options: [
+          { key: "A", text: "shorter" },
+          { key: "B", text: "longer" },
+          { key: "C", text: "the same" }
+        ],
+        answer: "C",
+        explanation: "Relativistic length contraction occurs only along the horizontal direction of motion; perpendicular dimensions (height) remain unchanged."
+      },
+
+      // ==================== SPECIAL TEST 2 (24_G12_S02) ====================
+      // --- Section 1: True / False (10 Marks) ---
+      {
+        id: "S02-TF-01",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 1,
+        type: "tf",
+        prompt: "For all the points, in a rotating rigid body, the instantaneous angular velocity is the same.",
+        answer: "True",
+        explanation: "Every point in a rigid body sweeps through the same angle in the same time, so instantaneous angular velocity $\\omega$ is identical everywhere."
+      },
+      {
+        id: "S02-TF-02",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 2,
+        type: "tf",
+        prompt: "Viscosity changes as the amount of matter changes.",
+        answer: "False",
+        explanation: "Viscosity is an intensive property of a fluid that depends on fluid composition and temperature, not sample mass or volume."
+      },
+      {
+        id: "S02-TF-03",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 4,
+        type: "tf",
+        prompt: "X-ray emission is related to temperature.",
+        answer: "False",
+        explanation: "Thermal radiation depends on temperature, whereas X-rays are generated by high-speed electron bombardment of metal targets."
+      },
+      {
+        id: "S02-TF-04",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 5,
+        type: "tf",
+        prompt: "The $120\\text{ dB}$ sound will be $20$ times louder than the $100\\text{ dB}$ sound.",
+        answer: "False",
+        explanation: "The decibel scale is logarithmic: a $20\\text{ dB}$ difference represents $10^{20/10} = 100$ times greater sound intensity/loudness."
+      },
+      {
+        id: "S02-TF-05",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 6,
+        type: "tf",
+        prompt: "The focusing ring is used to change the position of the lens in the camera.",
+        answer: "True",
+        explanation: "Turning the focusing ring moves the camera lens closer to or farther from the film/sensor to produce a sharp image."
+      },
+      {
+        id: "S02-TF-06",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 8,
+        type: "tf",
+        prompt: "Capacitors having different capacitances connected in series have the same charge.",
+        answer: "True",
+        explanation: "In a series combination, the same charge $Q$ flows onto every capacitor plate regardless of individual capacitance."
+      },
+      {
+        id: "S02-TF-07",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 9,
+        type: "tf",
+        prompt: "Electromotive force is a vector quantity.",
+        answer: "False",
+        explanation: "Electromotive force (emf) is energy supplied per unit charge ($E = W/Q$) and is a scalar quantity measured in volts."
+      },
+      {
+        id: "S02-TF-08",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 10,
+        type: "tf",
+        prompt: "Any electrical appliances running on the batteries use AC.",
+        answer: "False",
+        explanation: "Batteries provide a steady unidirectional voltage, so battery-powered devices run on Direct Current (DC)."
+      },
+      {
+        id: "S02-TF-09",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 11,
+        type: "tf",
+        prompt: "A transformer is an active electrical component.",
+        answer: "False",
+        explanation: "Transformers cannot amplify power and require no external DC bias supply; they are passive electrical components."
+      },
+      {
+        id: "S02-TF-10",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 13,
+        type: "tf",
+        prompt: "If a nucleus has excess neutrons, beta-minus decay occurs.",
+        answer: "True",
+        explanation: "A neutron-rich nucleus stabilizes by converting a neutron into a proton while emitting a $\\beta^-$ particle (electron) and an antineutrino."
+      },
+
+      // --- Section 2: Fill in the Blanks (15 Marks) ---
+      {
+        id: "S02-FB-01",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 1,
+        type: "fb",
+        prompt: "The ______ action of a washing machine is used in spin drying the clothes.",
+        answer: "centrifugal",
+        accepted: ["centrifugal"],
+        distractors: ["centripetal", "capillary", "gravitational"],
+        explanation: "During high-speed spin cycles, water droplets fly outward through drum holes due to inertia (centrifugal effect)."
+      },
+      {
+        id: "S02-FB-02",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 2,
+        type: "fb",
+        prompt: "The internal resistance of the fluid is called ______.",
+        answer: "viscosity",
+        accepted: ["viscosity"],
+        distractors: ["surface tension", "cohesion", "turbulence"],
+        explanation: "Viscosity is the internal friction or resistance between adjacent layers of a fluid in motion."
+      },
+      {
+        id: "S02-FB-03",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 3,
+        type: "fb",
+        prompt: "A large amount of ______ energy is stored in the fossil fuels.",
+        answer: "chemical",
+        accepted: ["chemical"],
+        distractors: ["nuclear", "geothermal", "radiant"],
+        explanation: "Fossil fuels store ancient solar energy in the form of chemical bonds that release heat when burned."
+      },
+      {
+        id: "S02-FB-04",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 4,
+        type: "fb",
+        prompt: "An isochoric process occurs at a constant ______.",
+        answer: "volume",
+        accepted: ["volume"],
+        distractors: ["pressure", "temperature", "heat"],
+        explanation: "An isochoric (isovolumetric) thermodynamic process takes place at constant volume ($\\Delta V = 0, W = 0$)."
+      },
+      {
+        id: "S02-FB-05",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 5,
+        type: "fb",
+        prompt: "An echo is the repetition of sound due to the ______ of sound.",
+        answer: "reflection",
+        accepted: ["reflection"],
+        distractors: ["refraction", "diffraction", "interference"],
+        explanation: "An echo occurs when sound waves bounce back (reflect) off a large, hard distant surface."
+      },
+      {
+        id: "S02-FB-06",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 6,
+        type: "fb",
+        prompt: "The ______ controls the amount of light energy entering the eye.",
+        answer: "iris",
+        accepted: ["iris"],
+        distractors: ["retina", "cornea", "eyelens"],
+        explanation: "The iris is the colored muscular ring that expands or contracts the pupil to regulate light entering the eye."
+      },
+      {
+        id: "S02-FB-07",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 7,
+        type: "fb",
+        prompt: "If the waves interfere ______, there will be a bright fringe on the screen.",
+        answer: "constructively",
+        accepted: ["constructively", "constructive"],
+        distractors: ["destructively", "obliquely", "randomly"],
+        explanation: "Constructive interference occurs when path difference is $m\\lambda$, producing bright maxima on the screen."
+      },
+      {
+        id: "S02-FB-08",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 8,
+        type: "fb",
+        prompt: "Electrolytic capacitors use the ______ layer as the dielectric material.",
+        answer: "oxide",
+        accepted: ["oxide"],
+        distractors: ["ceramic", "plastic film", "mica"],
+        explanation: "Electrolytic capacitors form an ultra-thin insulating metal oxide layer as their dielectric for high capacitance."
+      },
+      {
+        id: "S02-FB-09",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 9,
+        type: "fb",
+        prompt: "A ______ converts chemical energy into electrical energy to provide electrical power.",
+        answer: "battery",
+        accepted: ["battery", "cell"],
+        distractors: ["generator", "motor", "transformer"],
+        explanation: "A battery uses electrochemical reactions to convert stored chemical energy directly into electrical energy."
+      },
+      {
+        id: "S02-FB-10",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 9,
+        type: "fb",
+        prompt: "Electric stoves change electrical energy into ______ energy.",
+        answer: "heat",
+        accepted: ["heat", "thermal"],
+        distractors: ["mechanical", "light", "chemical"],
+        explanation: "Electric stoves rely on Joule heating ($H = I^2 R t$) in high-resistance coils to produce heat energy."
+      },
+      {
+        id: "S02-FB-11",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 10,
+        type: "fb",
+        prompt: "A rotating coil in a magnetic field is the basis of an AC ______.",
+        answer: "generator",
+        accepted: ["generator", "alternator"],
+        distractors: ["transformer", "capacitor", "transistor"],
+        explanation: "Rotating a wire coil in a magnetic field continuously changes magnetic flux, inducing an alternating emf in an AC generator."
+      },
+      {
+        id: "S02-FB-12",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 10,
+        type: "fb",
+        prompt: "The emf produced by electromagnetic induction is called ______ emf.",
+        answer: "induced",
+        accepted: ["induced"],
+        distractors: ["terminal", "static", "chemical"],
+        explanation: "According to Faraday's law, a changing magnetic flux generates an induced electromotive force (induced emf)."
+      },
+      {
+        id: "S02-FB-13",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 11,
+        type: "fb",
+        prompt: "The commonly used invisible light for LED is ______ light.",
+        answer: "infrared",
+        accepted: ["infrared", "ir"],
+        distractors: ["ultraviolet", "X-ray", "gamma"],
+        explanation: "Infrared (IR) LEDs are widely used in TV remote controls, optical sensors, and night-vision illumination."
+      },
+      {
+        id: "S02-FB-14",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 11,
+        type: "fb",
+        prompt: "Photodiodes work in ______ biased mode.",
+        answer: "reverse",
+        accepted: ["reverse", "reverse-biased"],
+        distractors: ["forward", "unbiased", "saturated"],
+        explanation: "Photodiodes are operated in reverse bias so that incoming photons generate a proportional reverse photocurrent."
+      },
+      {
+        id: "S02-FB-15",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 13,
+        type: "fb",
+        prompt: "For a stable nucleus, there is an appropriate ratio of protons and ______.",
+        answer: "neutrons",
+        accepted: ["neutrons", "neutron"],
+        distractors: ["electrons", "positrons", "photons"],
+        explanation: "Nuclear stability requires an optimal neutron-to-proton ($N/Z$) ratio to balance electrostatic repulsion with the strong nuclear force."
+      },
+
+      // --- Section 3: Multiple Choice (15 Marks, Options A, B, C) ---
+      {
+        id: "S02-MC-01",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 1,
+        type: "mc",
+        prompt: "For a disc rotating clockwise, the direction of the angular velocity vector is ______.",
+        options: [
+          { key: "A", text: "perpendicularly outwards" },
+          { key: "B", text: "perpendicularly inwards" },
+          { key: "C", text: "tangent to the plane" }
+        ],
+        answer: "B",
+        explanation: "By the right-hand rule, curling the fingers clockwise points the thumb perpendicularly inwards into the disc face."
+      },
+      {
+        id: "S02-MC-02",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 1,
+        type: "mc",
+        prompt: "The limiting speed in a banked curved road will be ______ if the banking angle is larger.",
+        options: [
+          { key: "A", text: "larger" },
+          { key: "B", text: "smaller" },
+          { key: "C", text: "the same" }
+        ],
+        answer: "A",
+        explanation: "Since $v = \\sqrt{r g \\tan\\theta}$, increasing the banking angle $\\theta$ increases $\\tan\\theta$ and raises the limiting speed."
+      },
+      {
+        id: "S02-MC-03",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 3,
+        type: "mc",
+        prompt: "A hydropower plant does not need ______.",
+        options: [
+          { key: "A", text: "a dam" },
+          { key: "B", text: "a turbine" },
+          { key: "C", text: "a boiler" }
+        ],
+        answer: "C",
+        explanation: "Hydropower uses falling water's kinetic/potential energy directly—no thermal boiler is required to produce steam."
+      },
+      {
+        id: "S02-MC-04",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 4,
+        type: "mc",
+        prompt: "In the valve exhaust process of a gasoline engine, the piston ______.",
+        options: [
+          { key: "A", text: "moves up" },
+          { key: "B", text: "moves down" },
+          { key: "C", text: "does not move" }
+        ],
+        answer: "C",
+        explanation: "In the idealized Otto cycle, the valve exhaust process occurs instantaneously at constant volume while the piston does not move."
+      },
+      {
+        id: "S02-MC-05",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 5,
+        type: "mc",
+        prompt: "If the sound emitting source goes away from the stationary observer, the frequency ______.",
+        options: [
+          { key: "A", text: "becomes larger" },
+          { key: "B", text: "becomes smaller" },
+          { key: "C", text: "remains the same" }
+        ],
+        answer: "B",
+        explanation: "When a source recedes, the wavelength stretches out behind it, resulting in a lower observed frequency."
+      },
+      {
+        id: "S02-MC-06",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 6,
+        type: "mc",
+        prompt: "The pupil automatically dilates in ______ light.",
+        options: [
+          { key: "A", text: "dim" },
+          { key: "B", text: "bright" },
+          { key: "C", text: "normal" }
+        ],
+        answer: "A",
+        explanation: "In dim light, the pupil widens (dilates) to allow more light rays to reach the retina."
+      },
+      {
+        id: "S02-MC-07",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 7,
+        type: "mc",
+        prompt: "The two points in a wave are completely out of phase if the phase difference is ______.",
+        options: [
+          { key: "A", text: "$0$" },
+          { key: "B", text: "$0.5\\pi$" },
+          { key: "C", text: "$\\pi$" }
+        ],
+        answer: "C",
+        explanation: "A phase difference of $\\pi$ radians ($180^\\circ$ or $0.5\\lambda$ path difference) puts two wave points completely out of phase."
+      },
+      {
+        id: "S02-MC-08",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 8,
+        type: "mc",
+        prompt: "The equivalent capacitance of the three $12\\ \\mu\\text{F}$ capacitors in parallel is ______.",
+        options: [
+          { key: "A", text: "$12\\ \\mu\\text{F}$" },
+          { key: "B", text: "$36\\ \\mu\\text{F}$" },
+          { key: "C", text: "$4\\ \\mu\\text{F}$" }
+        ],
+        answer: "B",
+        explanation: "Capacitors in parallel add directly: $C_{\\text{eq}} = C_1 + C_2 + C_3 = 12 + 12 + 12 = 36\\ \\mu\\text{F}$."
+      },
+      {
+        id: "S02-MC-09",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 8,
+        type: "mc",
+        prompt: "The capacitance of the capacitor ______ the charge of the capacitor.",
+        options: [
+          { key: "A", text: "is directly proportional to" },
+          { key: "B", text: "is inversely proportional to" },
+          { key: "C", text: "does not depend on" }
+        ],
+        answer: "C",
+        explanation: "Capacitance $C = \\kappa \\varepsilon_0 A / d$ is determined strictly by plate geometry and dielectric material—it does not depend on $Q$ or $V$."
+      },
+      {
+        id: "S02-MC-10",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 9,
+        type: "mc",
+        prompt: "The resultant emf of two $6\\text{ V}$ batteries in series aiding is ______.",
+        options: [
+          { key: "A", text: "$12\\text{ V}$" },
+          { key: "B", text: "$0\\text{ V}$" },
+          { key: "C", text: "$6\\text{ V}$" }
+        ],
+        answer: "A",
+        explanation: "In series aiding, individual emfs sum together: $E_{\\text{total}} = 6\\text{ V} + 6\\text{ V} = 12\\text{ V}$."
+      },
+      {
+        id: "S02-MC-11",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 9,
+        type: "mc",
+        prompt: "The resultant internal resistance of two $6\\text{ V}, 0.5\\ \\Omega$ batteries in parallel is ______.",
+        options: [
+          { key: "A", text: "$1\\ \\Omega$" },
+          { key: "B", text: "$0\\ \\Omega$" },
+          { key: "C", text: "$0.25\\ \\Omega$" }
+        ],
+        answer: "C",
+        explanation: "For two identical internal resistances in parallel: $r_{\\text{eq}} = r / 2 = 0.5\\ \\Omega / 2 = 0.25\\ \\Omega$."
+      },
+      {
+        id: "S02-MC-12",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 10,
+        type: "mc",
+        prompt: "Lenz's law is a good example of the principle of conservation of ______.",
+        options: [
+          { key: "A", text: "momentum" },
+          { key: "B", text: "energy" },
+          { key: "C", text: "electric charge" }
+        ],
+        answer: "B",
+        explanation: "Lenz's law ensures induced currents oppose the flux change so mechanical work must be done to generate electrical energy, conserving energy."
+      },
+      {
+        id: "S02-MC-13",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 11,
+        type: "mc",
+        prompt: "$A \\cdot \\bar{A} =$ ______",
+        options: [
+          { key: "A", text: "$A$" },
+          { key: "B", text: "$1$" },
+          { key: "C", text: "$0$" }
+        ],
+        answer: "C",
+        explanation: "By the Boolean complement law, ANDing any variable $A$ with its inverse $\\bar{A}$ always yields $0$."
+      },
+      {
+        id: "S02-MC-14",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 13,
+        type: "mc",
+        prompt: "Potassium-40 changes into argon-40, after emitting ______.",
+        options: [
+          { key: "A", text: "a beta plus" },
+          { key: "B", text: "a beta minus" },
+          { key: "C", text: "a gamma" }
+        ],
+        answer: "A",
+        explanation: "Potassium-40 ($Z = 19$) decreases its atomic number to Argon-40 ($Z = 18$) via positron ($\\beta^+$) emission."
+      },
+      {
+        id: "S02-MC-15",
+        set: "S02",
+        setLabel: "Special Test 2 (24_G12_S02)",
+        chapter: 13,
+        type: "mc",
+        prompt: "In a thickness monitoring system, ______ ray is mostly used.",
+        options: [
+          { key: "A", text: "alpha" },
+          { key: "B", text: "beta" },
+          { key: "C", text: "gamma" }
+        ],
+        answer: "B",
+        explanation: "Beta particles have moderate penetrating power suitable for monitoring sheet metal, paper, or plastic thickness."
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL SOUND URLS)
+     * ============================================================================
+     */
+    class ArcadeAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, gainPeak = 0.14) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + startTimeOffset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Silently ignore audio errors on restricted devices
+        }
+      }
+
+      tap() {
+        this.playTone(620, "sine", 0.045, 0, 0.06);
+      }
+
+      correct(streak = 1) {
+        const pitchBoost = Math.min(streak - 1, 6) * 28;
+        this.playTone(523.25 + pitchBoost, "triangle", 0.14, 0, 0.16);
+        this.playTone(659.25 + pitchBoost, "triangle", 0.16, 0.07, 0.16);
+        if (streak >= 3) {
+          this.playTone(783.99 + pitchBoost, "sine", 0.22, 0.14, 0.14);
+        }
+      }
+
+      wrong() {
+        this.playTone(190, "sawtooth", 0.16, 0, 0.12);
+        this.playTone(145, "sawtooth", 0.24, 0.11, 0.12);
+      }
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, "triangle", 0.24, idx * 0.09, 0.15);
+        });
+      }
+    }
+
+    const sfx = new ArcadeAudio();
+
+    /**
+     * ============================================================================
+     * 4. PERSISTENT STORAGE & APPLICATION STATE
+     * ============================================================================
+     */
+    const STORAGE_KEYS = {
+      MISTAKES: "p1m_arena_mistakes_v1",
+      MASTERED: "p1m_arena_mastered_v1",
+      BEST_XP: "p1m_arena_best_xp_v1",
+      MUTED: "p1m_arena_muted_v1"
+    };
+
+    const state = {
+      // Persistent records
+      mistakes: new Set(),
+      mastered: new Set(),
+      bestXp: 0,
+
+      // Lobby Configuration
+      mode: "arcade",        // "arcade" | "exam"
+      filterSet: "ALL",      // "ALL" | "S01" | "S02"
+      filterType: "ALL",     // "ALL" | "tf" | "fb" | "mc"
+      filterChapter: "ALL",  // "ALL" | "1".."13"
+      blankTapMode: true,    // true = 4-Chip Tap Mode, false = Type-In Exam Mode
+      survivalMode: false,   // 3-Hearts survival toggle
+
+      // Active Session State
+      deck: [],
+      currentIndex: 0,
+      answered: false,
+      xp: 0,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      hearts: 3,
+      sessionMissedIds: [],
+      chapterStats: {},      // { [chNum]: { correct: 0, total: 0 } }
+      currentChips: [],      // Shuffled 4 choices for active Fill-in-the-Blank
+
+      // Exam Timer
+      timerInterval: null,
+      secondsRemaining: 45 * 60
+    };
+
+    function loadPersistedData() {
+      try {
+        const savedMistakes = JSON.parse(localStorage.getItem(STORAGE_KEYS.MISTAKES) || "[]");
+        const savedMastered = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTERED) || "[]");
+        const savedBestXp = parseInt(localStorage.getItem(STORAGE_KEYS.BEST_XP) || "0", 10);
+        const savedMuted = localStorage.getItem(STORAGE_KEYS.MUTED) === "true";
+
+        state.mistakes = new Set(Array.isArray(savedMistakes) ? savedMistakes : []);
+        state.mastered = new Set(Array.isArray(savedMastered) ? savedMastered : []);
+        state.bestXp = Number.isFinite(savedBestXp) ? savedBestXp : 0;
+        sfx.muted = savedMuted;
+      } catch (err) {
+        console.warn("Storage unavailable:", err);
+      }
+    }
+
+    function savePersistedData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MISTAKES, JSON.stringify([...state.mistakes]));
+        localStorage.setItem(STORAGE_KEYS.MASTERED, JSON.stringify([...state.mastered]));
+        localStorage.setItem(STORAGE_KEYS.BEST_XP, String(state.bestXp));
+        localStorage.setItem(STORAGE_KEYS.MUTED, String(sfx.muted));
+      } catch (err) {
+        console.warn("Storage write failed:", err);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. MATH (KATEX) & UTILITY HELPERS
+     * ============================================================================
+     */
+    function formatMathText(rawText) {
+      if (!rawText) return "";
+      // Escape basic HTML characters safely before rendering $...$ KaTeX blocks
+      const escaped = String(rawText)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      return escaped.replace(/\$([^$]+)\$/g, (_, tex) => {
+        if (window.katex && typeof window.katex.renderToString === "function") {
+          try {
+            return window.katex.renderToString(tex, {
+              throwOnError: false,
+              displayMode: false
+            });
+          } catch (e) {
+            return tex;
+          }
+        }
+        return tex;
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeAnswerString(str) {
+      return String(str)
+        .toLowerCase()
+        .replace(/\$/g, "")
+        .replace(/\\text\{([^}]+)\}/g, "$1")
+        .replace(/\\circ/g, "°")
+        .replace(/\^\{([^}]+)\}/g, "^$1")
+        .replace(/[\s\-_°().]+/g, "")
+        .trim();
+    }
+
+    /**
+     * ============================================================================
+     * 6. DOM REFERENCES & INITIALIZATION
+     * ============================================================================
+     */
+    const els = {
+      lobbyView: document.getElementById("lobbyView"),
+      playView: document.getElementById("playView"),
+      resultsView: document.getElementById("resultsView"),
+
+      headerHomeBtn: document.getElementById("headerHomeBtn"),
+      headerMistakeBtn: document.getElementById("headerMistakeBtn"),
+      headerMistakeCount: document.getElementById("headerMistakeCount"),
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      soundOnIcon: document.getElementById("soundOnIcon"),
+      soundOffIcon: document.getElementById("soundOffIcon"),
+      abortRunBtn: document.getElementById("abortRunBtn"),
+
+      statMastered: document.getElementById("statMastered"),
+      statBestXp: document.getElementById("statBestXp"),
+      statMistakes: document.getElementById("statMistakes"),
+
+      modeArcadeBtn: document.getElementById("modeArcadeBtn"),
+      modeExamBtn: document.getElementById("modeExamBtn"),
+      modeArcadeCheck: document.getElementById("modeArcadeCheck"),
+      modeExamCheck: document.getElementById("modeExamCheck"),
+
+      filterSet: document.getElementById("filterSet"),
+      filterType: document.getElementById("filterType"),
+      filterChapter: document.getElementById("filterChapter"),
+      typeFilterContainer: document.getElementById("typeFilterContainer"),
+      chapterFilterContainer: document.getElementById("chapterFilterContainer"),
+      filteredPoolBadge: document.getElementById("filteredPoolBadge"),
+
+      toggleBlankStyleBtn: document.getElementById("toggleBlankStyleBtn"),
+      blankStyleDesc: document.getElementById("blankStyleDesc"),
+      toggleSurvivalBtn: document.getElementById("toggleSurvivalBtn"),
+      survivalToggleCard: document.getElementById("survivalToggleCard"),
+
+      startArenaBtn: document.getElementById("startArenaBtn"),
+      startArenaBtnText: document.getElementById("startArenaBtnText"),
+      drillMistakesBtn: document.getElementById("drillMistakesBtn"),
+      drillMistakesBadge: document.getElementById("drillMistakesBadge"),
+
+      hudProgressText: document.getElementById("hudProgressText"),
+      hudModeBadge: document.getElementById("hudModeBadge"),
+      hudHeartsBox: document.getElementById("hudHeartsBox"),
+      hudHeartsText: document.getElementById("hudHeartsText"),
+      hudComboBox: document.getElementById("hudComboBox"),
+      hudComboText: document.getElementById("hudComboText"),
+      hudXpBox: document.getElementById("hudXpBox"),
+      hudXpText: document.getElementById("hudXpText"),
+      hudTimerBox: document.getElementById("hudTimerBox"),
+      hudTimerText: document.getElementById("hudTimerText"),
+      hudProgressBar: document.getElementById("hudProgressBar"),
+
+      questionCard: document.getElementById("questionCard"),
+      qSetBadge: document.getElementById("qSetBadge"),
+      qChapterBadge: document.getElementById("qChapterBadge"),
+      qTypeBadge: document.getElementById("qTypeBadge"),
+      inGameBlankSwitchBtn: document.getElementById("inGameBlankSwitchBtn"),
+      qPromptText: document.getElementById("qPromptText"),
+      answerZone: document.getElementById("answerZone"),
+
+      feedbackDrawer: document.getElementById("feedbackDrawer"),
+      feedbackIcon: document.getElementById("feedbackIcon"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackCorrectAnswer: document.getElementById("feedbackCorrectAnswer"),
+      feedbackPointsBadge: document.getElementById("feedbackPointsBadge"),
+      feedbackExplanation: document.getElementById("feedbackExplanation"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      nextQuestionBtnLabel: document.getElementById("nextQuestionBtnLabel"),
+
+      resRankBadge: document.getElementById("resRankBadge"),
+      resHeadline: document.getElementById("resHeadline"),
+      resSubtitle: document.getElementById("resSubtitle"),
+      resScoreMarks: document.getElementById("resScoreMarks"),
+      resAccuracy: document.getElementById("resAccuracy"),
+      resTotalXp: document.getElementById("resTotalXp"),
+      resMaxStreak: document.getElementById("resMaxStreak"),
+      resChapterBreakdown: document.getElementById("resChapterBreakdown"),
+      resDrillMissedBtn: document.getElementById("resDrillMissedBtn"),
+      resMissedCount: document.getElementById("resMissedCount"),
+      resPlayAgainBtn: document.getElementById("resPlayAgainBtn"),
+      resLobbyBtn: document.getElementById("resLobbyBtn"),
+
+      customModalOverlay: document.getElementById("customModalOverlay"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      modalFooter: document.getElementById("modalFooter"),
+      modalCloseX: document.getElementById("modalCloseX")
+    };
+
+    function populateChapterDropdown() {
+      const counts = {};
+      QUESTION_BANK.forEach(q => {
+        counts[q.chapter] = (counts[q.chapter] || 0) + 1;
+      });
+
+      Object.keys(CHAPTERS).forEach(chKey => {
+        const num = Number(chKey);
+        const count = counts[num] || 0;
+        if (count > 0) {
+          const opt = document.createElement("option");
+          opt.value = String(num);
+          opt.textContent = `${CHAPTERS[num]} (${count} Qs)`;
+          els.filterChapter.appendChild(opt);
+        }
+      });
+    }
+
+    function getFilteredQuestions() {
+      return QUESTION_BANK.filter(q => {
+        if (state.filterSet !== "ALL" && q.set !== state.filterSet) return false;
+        if (state.mode === "arcade") {
+          if (state.filterType !== "ALL" && q.type !== state.filterType) return false;
+          if (state.filterChapter !== "ALL" && String(q.chapter) !== state.filterChapter) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateSoundIcon() {
+      if (sfx.muted) {
+        els.soundOnIcon.classList.add("hidden");
+        els.soundOffIcon.classList.remove("hidden");
+      } else {
+        els.soundOnIcon.classList.remove("hidden");
+        els.soundOffIcon.classList.add("hidden");
+      }
+    }
+
+    function syncLobbyUI() {
+      // Career Stats
+      els.statMastered.textContent = `${state.mastered.size}/${QUESTION_BANK.length}`;
+      els.statBestXp.textContent = state.bestXp.toLocaleString();
+      const mistakeCount = state.mistakes.size;
+      els.statMistakes.textContent = String(mistakeCount);
+      els.headerMistakeCount.textContent = String(mistakeCount);
+      els.drillMistakesBadge.textContent = String(mistakeCount);
+      els.drillMistakesBtn.disabled = mistakeCount === 0;
+
+      // Mode Cards
+      if (state.mode === "arcade") {
+        els.modeArcadeBtn.className = "tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/10 relative overflow-hidden";
+        els.modeArcadeCheck.className = "w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center shrink-0 text-xs font-bold";
+        els.modeExamBtn.className = "tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-arena-border bg-arena-card hover:border-slate-600 relative overflow-hidden";
+        els.modeExamCheck.className = "w-6 h-6 rounded-full border border-slate-600 text-transparent flex items-center justify-center shrink-0 text-xs font-bold";
+
+        els.typeFilterContainer.classList.remove("opacity-40", "pointer-events-none");
+        els.chapterFilterContainer.classList.remove("opacity-40", "pointer-events-none");
+        els.survivalToggleCard.classList.remove("opacity-40", "pointer-events-none");
+      } else {
+        els.modeExamBtn.className = "tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 shadow-lg shadow-amber-500/10 relative overflow-hidden";
+        els.modeExamCheck.className = "w-6 h-6 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 text-xs font-bold";
+        els.modeArcadeBtn.className = "tactile-btn text-left p-4 sm:p-5 rounded-2xl border-2 border-arena-border bg-arena-card hover:border-slate-600 relative overflow-hidden";
+        els.modeArcadeCheck.className = "w-6 h-6 rounded-full border border-slate-600 text-transparent flex items-center justify-center shrink-0 text-xs font-bold";
+
+        els.typeFilterContainer.classList.add("opacity-40", "pointer-events-none");
+        els.chapterFilterContainer.classList.add("opacity-40", "pointer-events-none");
+        els.survivalToggleCard.classList.add("opacity-40", "pointer-events-none");
+      }
+
+      // Blank Style Toggle
+      if (state.blankTapMode) {
+        els.toggleBlankStyleBtn.textContent = "4-Chip Tap";
+        els.toggleBlankStyleBtn.className = "tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shrink-0";
+        els.blankStyleDesc.textContent = "4-Chip Game Mode (Tap to complete)";
+      } else {
+        els.toggleBlankStyleBtn.textContent = "Type-In ⌨️";
+        els.toggleBlankStyleBtn.className = "tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0";
+        els.blankStyleDesc.textContent = "Type-In Exam Mode (Keyboard input)";
+      }
+
+      // Survival Toggle
+      if (state.survivalMode) {
+        els.toggleSurvivalBtn.textContent = "On ❤️❤️❤️";
+        els.toggleSurvivalBtn.className = "tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0";
+      } else {
+        els.toggleSurvivalBtn.textContent = "Off ❤️❤️❤️";
+        els.toggleSurvivalBtn.className = "tactile-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+      }
+
+      // Pool Count & Start CTA
+      if (state.mode === "exam") {
+        els.filteredPoolBadge.textContent = "40-Mark Official Paper";
+        els.startArenaBtn.disabled = false;
+        els.startArenaBtnText.textContent = "Start 40-Mark Exam (45:00)";
+      } else {
+        const pool = getFilteredQuestions();
+        els.filteredPoolBadge.textContent = `${pool.length} Question${pool.length === 1 ? "" : "s"} Ready`;
+        if (pool.length === 0) {
+          els.startArenaBtn.disabled = true;
+          els.startArenaBtnText.textContent = "No Questions Match Filter";
+        } else {
+          els.startArenaBtn.disabled = false;
+          els.startArenaBtnText.textContent = `Start Arcade Run (${pool.length} Qs)`;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. CUSTOM MODAL HELPER (REPLACES ALERT/CONFIRM)
+     * ============================================================================
+     */
+    function openModal({ title, bodyHtml, buttons }) {
+      els.modalTitle.textContent = title;
+      els.modalBody.innerHTML = bodyHtml;
+      els.modalFooter.innerHTML = "";
+
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = btn.label;
+        b.className = btn.className || "tactile-btn px-4 py-2 rounded-xl bg-arena-surface text-slate-200 font-bold text-xs sm:text-sm";
+        b.addEventListener("click", () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        });
+        els.modalFooter.appendChild(b);
+      });
+
+      els.customModalOverlay.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      els.customModalOverlay.classList.add("hidden");
+    }
+
+    function showMistakeBankModal() {
+      const mistakeList = QUESTION_BANK.filter(q => state.mistakes.has(q.id));
+      if (mistakeList.length === 0) {
+        openModal({
+          title: "🎯 Mistake Bank Empty",
+          bodyHtml: `<p class="text-slate-300">You currently have <strong>0 missed questions</strong> saved. Any objective you miss during Arcade or Exam runs will automatically appear here for targeted review!</p>`,
+          buttons: [
+            {
+              label: "Got It",
+              className: "tactile-btn px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm"
+            }
+          ]
+        });
+        return;
+      }
+
+      const itemsHtml = mistakeList.map((q, idx) => `
+        <div class="p-3 rounded-xl bg-arena-surface border border-arena-border space-y-1">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+            <span>#${idx + 1} • ${q.id} • ${CHAPTERS[q.chapter]}</span>
+            <span class="uppercase text-rose-400 font-bold">${q.type === "tf" ? "True/False" : q.type === "fb" ? "Fill Blank" : "MCQ"}</span>
+          </div>
+          <div class="text-xs sm:text-sm text-white font-medium">${formatMathText(q.prompt)}</div>
+          <div class="text-xs text-emerald-400 font-semibold">Answer: ${formatMathText(getDisplayCorrectAnswer(q))}</div>
+        </div>
+      `).join("");
+
+      openModal({
+        title: `🎯 Mistake Bank (${mistakeList.length} Saved)`,
+        bodyHtml: `<div class="space-y-2.5">${itemsHtml}</div>`,
+        buttons: [
+          {
+            label: "Clear All",
+            className: "tactile-btn px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs sm:text-sm",
+            onClick: () => {
+              state.mistakes.clear();
+              savePersistedData();
+              syncLobbyUI();
+            }
+          },
+          {
+            label: "Drill All Mistakes Now",
+            className: "tactile-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm",
+            onClick: () => startMistakeDrill()
+          }
+        ]
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 8. SESSION LIFECYCLE (START, RENDER QUESTION, GRADE, NEXT, FINISH)
+     * ============================================================================
+     */
+    function switchScreen(screenName) {
+      els.lobbyView.classList.add("hidden");
+      els.playView.classList.add("hidden");
+      els.resultsView.classList.add("hidden");
+
+      if (screenName === "lobby") {
+        stopExamTimer();
+        els.lobbyView.classList.remove("hidden");
+        els.abortRunBtn.classList.add("hidden");
+        syncLobbyUI();
+      } else if (screenName === "play") {
+        els.playView.classList.remove("hidden");
+        els.abortRunBtn.classList.remove("hidden");
+      } else if (screenName === "results") {
+        stopExamTimer();
+        els.resultsView.classList.remove("hidden");
+        els.abortRunBtn.classList.add("hidden");
+      }
+    }
+
+    function buildExamDeck() {
+      // Build a 40-mark paper: 10 T/F + 15 Blanks + 15 MCQ
+      if (state.filterSet === "S01" || state.filterSet === "S02") {
+        // Authentic order from that specific paper
+        return QUESTION_BANK.filter(q => q.set === state.filterSet);
+      }
+      // Mixed 40-Mark Simulation across S01 & S02
+      const tfPool = shuffleArray(QUESTION_BANK.filter(q => q.type === "tf")).slice(0, 10);
+      const fbPool = shuffleArray(QUESTION_BANK.filter(q => q.type === "fb")).slice(0, 15);
+      const mcPool = shuffleArray(QUESTION_BANK.filter(q => q.type === "mc")).slice(0, 15);
+      return [...tfPool, ...fbPool, ...mcPool];
+    }
+
+    function startSession(customDeck = null, isMistakeDrill = false) {
+      sfx.tap();
+      let deck = [];
+
+      if (customDeck) {
+        deck = shuffleArray(customDeck);
+      } else if (state.mode === "exam") {
+        deck = buildExamDeck();
+      } else {
+        deck = shuffleArray(getFilteredQuestions());
+      }
+
+      if (deck.length === 0) return;
+
+      state.deck = deck;
+      state.currentIndex = 0;
+      state.answered = false;
+      state.xp = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.correctCount = 0;
+      state.hearts = 3;
+      state.sessionMissedIds = [];
+      state.chapterStats = {};
+
+      // Configure HUD for Mode
+      if (state.mode === "exam" && !isMistakeDrill) {
+        els.hudModeBadge.textContent = "40-Mark Exam";
+        els.hudModeBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        els.hudComboBox.classList.add("hidden");
+        els.hudXpBox.classList.add("hidden");
+        els.hudHeartsBox.classList.add("hidden");
+        els.hudTimerBox.classList.remove("hidden");
+        startExamTimer(45 * 60);
+      } else {
+        els.hudModeBadge.textContent = isMistakeDrill ? "Mistake Drill" : "Arcade Mode";
+        els.hudModeBadge.className = "text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
+        els.hudComboBox.classList.remove("hidden");
+        els.hudXpBox.classList.remove("hidden");
+        els.hudTimerBox.classList.add("hidden");
+        if (state.survivalMode && !isMistakeDrill) {
+          els.hudHeartsBox.classList.remove("hidden");
+        } else {
+          els.hudHeartsBox.classList.add("hidden");
+        }
+      }
+
+      switchScreen("play");
+      renderCurrentQuestion();
+    }
+
+    function startMistakeDrill() {
+      const mistakeDeck = QUESTION_BANK.filter(q => state.mistakes.has(q.id));
+      if (mistakeDeck.length === 0) return;
+      startSession(mistakeDeck, true);
+    }
+
+    function startExamTimer(seconds) {
+      stopExamTimer();
+      state.secondsRemaining = seconds;
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.secondsRemaining--;
+        updateTimerDisplay();
+        if (state.secondsRemaining <= 0) {
+          stopExamTimer();
+          finishSession(true);
+        }
+      }, 1000);
+    }
+
+    function stopExamTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, state.secondsRemaining) / 60);
+      const secs = Math.max(0, state.secondsRemaining) % 60;
+      els.hudTimerText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      if (state.secondsRemaining <= 120) {
+        els.hudTimerBox.classList.add("animate-pulse", "text-rose-300", "border-rose-500/50", "bg-rose-500/20");
+      }
+    }
+
+    function getStreakMultiplier(streak) {
+      if (streak >= 10) return 4;
+      if (streak >= 6) return 3;
+      if (streak >= 3) return 2;
+      return 1;
+    }
+
+    function updateHUD() {
+      const total = state.deck.length;
+      const current = state.currentIndex + 1;
+      els.hudProgressText.textContent = `Q ${current} / ${total}`;
+      const pct = Math.round(((state.currentIndex + (state.answered ? 1 : 0)) / total) * 100);
+      els.hudProgressBar.style.width = `${Math.max(3, pct)}%`;
+
+      // XP & Combo
+      els.hudXpText.textContent = `${state.xp.toLocaleString()} XP`;
+      const mult = getStreakMultiplier(state.streak);
+      els.hudComboText.textContent = `${mult}x (${state.streak})`;
+
+      if (mult >= 2) {
+        els.hudComboBox.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg streak-fire text-xs sm:text-sm font-mono font-extrabold text-white";
+      } else {
+        els.hudComboBox.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-arena-surface border border-arena-border text-xs sm:text-sm font-mono font-bold text-slate-300";
+      }
+
+      // Hearts
+      if (state.survivalMode) {
+        const fullHearts = "❤️".repeat(Math.max(0, state.hearts));
+        const emptyHearts = "🖤".repeat(Math.max(0, 3 - state.hearts));
+        els.hudHeartsText.textContent = fullHearts + emptyHearts;
+      }
+    }
+
+    function getDisplayCorrectAnswer(q) {
+      if (q.type === "mc") {
+        const opt = q.options.find(o => o.key === q.answer);
+        return opt ? `${opt.key}. ${opt.text}` : q.answer;
+      }
+      return q.answer;
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.deck[state.currentIndex];
+      state.answered = false;
+      updateHUD();
+
+      // Animate Question Card
+      els.questionCard.classList.remove("animate-pop", "animate-shake");
+      void els.questionCard.offsetWidth; // trigger reflow
+      els.questionCard.classList.add("animate-pop");
+
+      // Badges
+      els.qSetBadge.textContent = q.set === "S01" ? "Special Test 1" : "Special Test 2";
+      els.qChapterBadge.textContent = CHAPTERS[q.chapter];
+
+      if (q.type === "tf") {
+        els.qTypeBadge.textContent = "1 Mark • True / False";
+        els.inGameBlankSwitchBtn.classList.add("hidden");
+      } else if (q.type === "fb") {
+        els.qTypeBadge.textContent = "1 Mark • Fill in the Blank";
+        els.inGameBlankSwitchBtn.classList.remove("hidden");
+        els.inGameBlankSwitchBtn.textContent = state.blankTapMode ? "Switch to Type-In ⌨️" : "Switch to 4-Chip Tap 🎮";
+      } else {
+        els.qTypeBadge.textContent = "1 Mark • Multiple Choice";
+        els.inGameBlankSwitchBtn.classList.add("hidden");
+      }
+
+      // Prompt Text (Highlight ______ as a visual slot for Fill-in-the-Blank)
+      let formattedPrompt = formatMathText(q.prompt);
+      if (q.type === "fb") {
+        formattedPrompt = formattedPrompt.replace(
+          /______/g,
+          `<span id="inlineBlankSlot" class="blank-slot">?</span>`
+        );
+      }
+      els.qPromptText.innerHTML = formattedPrompt;
+
+      // Hide Feedback Drawer
+      els.feedbackDrawer.classList.add("hidden");
+      els.answerZone.innerHTML = "";
+
+      // Render Input Controls by Type
+      if (q.type === "tf") {
+        renderTrueFalseControls(q);
+      } else if (q.type === "mc") {
+        renderMultipleChoiceControls(q);
+      } else if (q.type === "fb") {
+        if (state.blankTapMode) {
+          renderFillBlankChips(q);
+        } else {
+          renderFillBlankTypeIn(q);
+        }
+      }
+    }
+
+    function renderTrueFalseControls(q) {
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1";
+
+      const choices = [
+        { value: "True", shortcut: "T / 1", accent: "hover:border-emerald-500/70 hover:bg-emerald-500/10" },
+        { value: "False", shortcut: "F / 2", accent: "hover:border-rose-500/70 hover:bg-rose-500/10" }
+      ];
+
+      choices.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.choice = item.value;
+        btn.className = `tactile-btn option-card w-full min-h-[64px] p-4 rounded-2xl bg-arena-surface border-2 border-arena-border ${item.accent} flex items-center justify-between text-left focus:outline-none`;
+        btn.innerHTML = `
+          <span class="text-lg font-extrabold text-white">${item.value}</span>
+          <kbd class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-arena-card border border-arena-border text-slate-400">${item.shortcut}</kbd>
+        `;
+        btn.addEventListener("click", () => handleAnswerSubmit(item.value));
+        grid.appendChild(btn);
+      });
+
+      els.answerZone.appendChild(grid);
+    }
+
+    function renderMultipleChoiceControls(q) {
+      const list = document.createElement("div");
+      list.className = "grid grid-cols-1 gap-3 pt-1";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.choice = opt.key;
+        btn.className = "tactile-btn option-card w-full min-h-[60px] p-4 rounded-2xl bg-arena-surface border-2 border-arena-border hover:border-indigo-500/70 hover:bg-indigo-500/10 flex items-center gap-3.5 text-left focus:outline-none";
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-arena-card border border-arena-border flex items-center justify-center font-mono font-extrabold text-sm text-indigo-300 shrink-0">
+            ${opt.key}
+          </span>
+          <span class="text-base sm:text-lg font-semibold text-white flex-1">${formatMathText(opt.text)}</span>
+          <kbd class="hidden sm:inline-block font-mono text-xs px-2 py-0.5 rounded bg-arena-card border border-arena-border text-slate-500">${idx + 1}</kbd>
+        `;
+        btn.addEventListener("click", () => handleAnswerSubmit(opt.key));
+        list.appendChild(btn);
+      });
+
+      els.answerZone.appendChild(list);
+    }
+
+    function renderFillBlankChips(q) {
+      // Combine exact answer + 3 distractors and shuffle
+      state.currentChips = shuffleArray([q.answer, ...q.distractors]);
+
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1";
+
+      state.currentChips.forEach((chipText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.choice = chipText;
+        btn.className = "tactile-btn option-card w-full min-h-[58px] p-4 rounded-2xl bg-arena-surface border-2 border-arena-border hover:border-indigo-500/70 hover:bg-indigo-500/10 flex items-center justify-between gap-3 text-left focus:outline-none";
+        btn.innerHTML = `
+          <span class="text-base sm:text-lg font-bold text-white">${formatMathText(chipText)}</span>
+          <kbd class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-arena-card border border-arena-border text-slate-400 shrink-0">${idx + 1}</kbd>
+        `;
+        btn.addEventListener("click", () => handleAnswerSubmit(chipText));
+        grid.appendChild(btn);
+      });
+
+      els.answerZone.appendChild(grid);
+    }
+
+    function renderFillBlankTypeIn(q) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "space-y-3 pt-1";
+
+      wrapper.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="fbTextInput" type="text" autocomplete="off" spellcheck="false"
+            placeholder="Type your 1-mark answer here..."
+            class="flex-1 rounded-xl bg-arena-surface border-2 border-arena-border focus:border-indigo-500 px-4 py-3.5 text-base sm:text-lg font-semibold text-white placeholder-slate-500 focus:outline-none" />
+          <button id="fbSubmitBtn" type="button"
+            class="tactile-btn px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm sm:text-base shrink-0">
+            Check Answer
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <button id="fbHintBtn" type="button" class="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-2">
+            Need a hint? Reveal first character
+          </button>
+          <span id="fbHintText" class="font-mono text-amber-300"></span>
+        </div>
+      `;
+
+      els.answerZone.appendChild(wrapper);
+
+      const inputEl = document.getElementById("fbTextInput");
+      const submitBtn = document.getElementById("fbSubmitBtn");
+      const hintBtn = document.getElementById("fbHintBtn");
+      const hintText = document.getElementById("fbHintText");
+
+      setTimeout(() => inputEl.focus(), 40);
+
+      submitBtn.addEventListener("click", () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+          inputEl.focus();
+          return;
+        }
+        handleAnswerSubmit(val);
+      });
+
+      inputEl.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          const val = inputEl.value.trim();
+          if (val) handleAnswerSubmit(val);
+        }
+      });
+
+      hintBtn.addEventListener("click", () => {
+        const plain = q.answer.replace(/\$/g, "").replace(/\\text\{([^}]+)\}/g, "$1");
+        hintText.textContent = `Starts with: "${plain.charAt(0)}..." (${plain.length} chars)`;
+        inputEl.focus();
+      });
+    }
+
+    function evaluateUserAnswer(q, userChoice) {
+      if (q.type === "tf" || q.type === "mc") {
+        return userChoice === q.answer;
+      }
+      // Fill in the blank: check exact chip match or normalized accepted list
+      if (userChoice === q.answer) return true;
+      const normUser = normalizeAnswerString(userChoice);
+      if (!normUser) return false;
+      const acceptedList = q.accepted || [q.answer];
+      return acceptedList.some(acc => normalizeAnswerString(acc) === normUser);
+    }
+
+    function handleAnswerSubmit(userChoice) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.deck[state.currentIndex];
+      const isCorrect = evaluateUserAnswer(q, userChoice);
+
+      // Update Chapter Stats
+      if (!state.chapterStats[q.chapter]) {
+        state.chapterStats[q.chapter] = { correct: 0, total: 0 };
+      }
+      state.chapterStats[q.chapter].total += 1;
+
+      let pointsEarned = 0;
+
+      if (isCorrect) {
+        state.correctCount += 1;
+        state.chapterStats[q.chapter].correct += 1;
+        state.streak += 1;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+        const mult = getStreakMultiplier(state.streak);
+        pointsEarned = 100 * mult;
+        state.xp += pointsEarned;
+
+        // Mark mastered & remove from Mistake Bank
+        state.mastered.add(q.id);
+        state.mistakes.delete(q.id);
+        sfx.correct(state.streak);
+      } else {
+        state.streak = 0;
+        state.mistakes.add(q.id);
+        if (!state.sessionMissedIds.includes(q.id)) {
+          state.sessionMissedIds.push(q.id);
+        }
+        if (state.survivalMode && state.mode === "arcade") {
+          state.hearts = Math.max(0, state.hearts - 1);
+        }
+        sfx.wrong();
+
+        // Shake card on wrong answer
+        els.questionCard.classList.remove("animate-pop", "animate-shake");
+        void els.questionCard.offsetWidth;
+        els.questionCard.classList.add("animate-shake");
+      }
+
+      savePersistedData();
+      updateHUD();
+
+      // Highlight UI controls
+      highlightAnswerControls(q, userChoice, isCorrect);
+
+      // Populate Feedback Drawer
+      showFeedbackDrawer(q, isCorrect, pointsEarned);
+    }
+
+    function highlightAnswerControls(q, userChoice, isCorrect) {
+      // Update inline blank slot if Fill-in-the-Blank
+      const blankSlot = document.getElementById("inlineBlankSlot");
+      if (blankSlot) {
+        blankSlot.innerHTML = formatMathText(q.answer);
+        blankSlot.classList.add(isCorrect ? "correct" : "wrong");
+      }
+
+      // Highlight tactile option cards
+      const cards = els.answerZone.querySelectorAll(".option-card");
+      cards.forEach(card => {
+        card.disabled = true;
+        const choiceVal = card.dataset.choice;
+        if (choiceVal === q.answer) {
+          card.classList.remove("border-arena-border", "bg-arena-surface");
+          card.classList.add("border-emerald-500", "bg-emerald-500/20", "shadow-lg", "shadow-emerald-500/15");
+        } else if (choiceVal === userChoice && !isCorrect) {
+          card.classList.remove("border-arena-border", "bg-arena-surface");
+          card.classList.add("border-rose-500", "bg-rose-500/20");
+        } else {
+          card.classList.add("opacity-45");
+        }
+      });
+
+      // Disable text input if Type-In mode
+      const inputEl = document.getElementById("fbTextInput");
+      const submitBtn = document.getElementById("fbSubmitBtn");
+      if (inputEl) {
+        inputEl.disabled = true;
+        inputEl.classList.add(isCorrect ? "border-emerald-500" : "border-rose-500");
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    }
+
+    function showFeedbackDrawer(q, isCorrect, pointsEarned) {
+      els.feedbackDrawer.classList.remove("hidden");
+
+      if (isCorrect) {
+        els.feedbackDrawer.className = "rounded-xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-950/35 space-y-3 animate-float-up";
+        els.feedbackIcon.className = "w-7 h-7 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-sm shrink-0";
+        els.feedbackIcon.textContent = "✓";
+        els.feedbackTitle.textContent = state.streak >= 3 ? `Awesome! ${state.streak} Streak!` : "Correct!";
+        els.feedbackTitle.className = "font-extrabold text-base sm:text-lg text-emerald-300";
+        els.feedbackCorrectAnswer.classList.add("hidden");
+
+        els.feedbackPointsBadge.textContent = state.mode === "exam" ? "+1 Mark" : `+${pointsEarned} XP`;
+        els.feedbackPointsBadge.className = "font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0";
+      } else {
+        els.feedbackDrawer.className = "rounded-xl p-4 sm:p-5 border border-rose-500/40 bg-rose-950/35 space-y-3 animate-float-up";
+        els.feedbackIcon.className = "w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center font-black text-sm shrink-0";
+        els.feedbackIcon.textContent = "✕";
+        els.feedbackTitle.textContent = "Incorrect • Saved to Mistake Bank";
+        els.feedbackTitle.className = "font-extrabold text-base sm:text-lg text-rose-300";
+
+        els.feedbackCorrectAnswer.innerHTML = `Correct Answer: <strong class="text-white underline decoration-emerald-400">${formatMathText(getDisplayCorrectAnswer(q))}</strong>`;
+        els.feedbackCorrectAnswer.classList.remove("hidden");
+
+        els.feedbackPointsBadge.textContent = state.mode === "exam" ? "0 Marks" : "Streak Reset";
+        els.feedbackPointsBadge.className = "font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0";
+      }
+
+      els.feedbackExplanation.innerHTML = formatMathText(q.explanation);
+
+      // Update Next Button Label
+      const outOfHearts = state.survivalMode && state.mode === "arcade" && state.hearts <= 0;
+      const isLast = state.currentIndex >= state.deck.length - 1;
+      if (outOfHearts) {
+        els.nextQuestionBtnLabel.textContent = "Out of Hearts • View Results";
+      } else if (isLast) {
+        els.nextQuestionBtnLabel.textContent = "Finish & View Summary";
+      } else {
+        els.nextQuestionBtnLabel.textContent = "Next Question";
+      }
+    }
+
+    function advanceQuestion() {
+      if (!state.answered) return;
+      sfx.tap();
+
+      const outOfHearts = state.survivalMode && state.mode === "arcade" && state.hearts <= 0;
+      if (outOfHearts || state.currentIndex >= state.deck.length - 1) {
+        finishSession(false);
+        return;
+      }
+
+      state.currentIndex += 1;
+      renderCurrentQuestion();
+    }
+
+    function finishSession(timedOut = false) {
+      if (state.xp > state.bestXp) {
+        state.bestXp = state.xp;
+        savePersistedData();
+      }
+
+      sfx.fanfare();
+      switchScreen("results");
+
+      const total = state.deck.length;
+      const pct = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+
+      els.resScoreMarks.textContent = `${state.correctCount} / ${total}`;
+      els.resAccuracy.textContent = `${pct}%`;
+      els.resTotalXp.textContent = state.xp.toLocaleString();
+      els.resMaxStreak.textContent = `${state.maxStreak}🔥`;
+
+      // Rank / Dr Vince Exam Thresholds
+      if (state.mode === "exam") {
+        if (pct >= 95) {
+          els.resRankBadge.textContent = "🏆 DISTINCTION ACHIEVED (≥ 95%)";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          els.resHeadline.textContent = "Outstanding Physics Mastery!";
+          els.resSubtitle.textContent = timedOut ? "Time expired, and you still earned Distinction!" : "You cleared Dr Vince's 95% Distinction benchmark.";
+        } else if (pct >= 86) {
+          els.resRankBadge.textContent = "✅ EXAM PASSED (≥ 86%)";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          els.resHeadline.textContent = "Solid Pass!";
+          els.resSubtitle.textContent = "You passed the 86% benchmark. Push for 95% Distinction next!";
+        } else {
+          els.resRankBadge.textContent = "📘 BELOW 86% PASS THRESHOLD";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          els.resHeadline.textContent = timedOut ? "Time's Up! Keep Practicing" : "Keep Sharpening Your Aim";
+          els.resSubtitle.textContent = "Dr Vince's Special Tests require ≥ 86% to pass. Drill your missed questions below!";
+        }
+      } else {
+        if (pct === 100) {
+          els.resRankBadge.textContent = "⚡ FLAWLESS 100% ARENA CLEAR";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          els.resHeadline.textContent = "Unstoppable Perfection!";
+        } else if (pct >= 80) {
+          els.resRankBadge.textContent = "🌟 ARENA CHAMPION";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          els.resHeadline.textContent = "Great Arcade Run!";
+        } else {
+          els.resRankBadge.textContent = "🎯 TRAINING COMPLETE";
+          els.resRankBadge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40";
+          els.resHeadline.textContent = "Good Effort — Drill Your Weak Spots!";
+        }
+        els.resSubtitle.textContent = `You answered ${state.correctCount} out of ${total} 1-mark objectives accurately.`;
+      }
+
+      // Render Chapter Breakdown Bars
+      els.resChapterBreakdown.innerHTML = "";
+      Object.keys(state.chapterStats)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .forEach(chNum => {
+          const st = state.chapterStats[chNum];
+          const chPct = Math.round((st.correct / st.total) * 100);
+          const barColor = chPct >= 85 ? "bg-emerald-500" : chPct >= 60 ? "bg-amber-500" : "bg-rose-500";
+
+          const row = document.createElement("div");
+          row.className = "space-y-1";
+          row.innerHTML = `
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-slate-300">${CHAPTERS[chNum]}</span>
+              <span class="font-mono font-bold text-slate-200">${st.correct}/${st.total} (${chPct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-arena-surface overflow-hidden">
+              <div class="h-full ${barColor}" style="width: ${chPct}%"></div>
+            </div>
+          `;
+          els.resChapterBreakdown.appendChild(row);
+        });
+
+      // Drill Missed Button
+      if (state.sessionMissedIds.length > 0) {
+        els.resMissedCount.textContent = String(state.sessionMissedIds.length);
+        els.resDrillMissedBtn.classList.remove("hidden");
+      } else {
+        els.resDrillMissedBtn.classList.add("hidden");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. EVENT LISTENERS & KEYBOARD SHORTCUTS
+     * ============================================================================
+     */
+    function bindEvents() {
+      // Mode Selection
+      els.modeArcadeBtn.addEventListener("click", () => {
+        sfx.tap();
+        state.mode = "arcade";
+        syncLobbyUI();
+      });
+
+      els.modeExamBtn.addEventListener("click", () => {
+        sfx.tap();
+        state.mode = "exam";
+        syncLobbyUI();
+      });
+
+      // Filters
+      els.filterSet.addEventListener("change", e => {
+        state.filterSet = e.target.value;
+        syncLobbyUI();
+      });
+
+      els.filterType.addEventListener("change", e => {
+        state.filterType = e.target.value;
+        syncLobbyUI();
+      });
+
+      els.filterChapter.addEventListener("change", e => {
+        state.filterChapter = e.target.value;
+        syncLobbyUI();
+      });
+
+      // Toggles
+      els.toggleBlankStyleBtn.addEventListener("click", () => {
+        sfx.tap();
+        state.blankTapMode = !state.blankTapMode;
+        syncLobbyUI();
+      });
+
+      els.toggleSurvivalBtn.addEventListener("click", () => {
+        sfx.tap();
+        state.survivalMode = !state.survivalMode;
+        syncLobbyUI();
+      });
+
+      // Start & Drill Buttons
+      els.startArenaBtn.addEventListener("click", () => startSession());
+      els.drillMistakesBtn.addEventListener("click", () => startMistakeDrill());
+
+      // In-Game Blank Input Switcher (before answering)
+      els.inGameBlankSwitchBtn.addEventListener("click", () => {
+        if (state.answered) return;
+        sfx.tap();
+        state.blankTapMode = !state.blankTapMode;
+        renderCurrentQuestion();
+      });
+
+      // Next Question
+      els.nextQuestionBtn.addEventListener("click", advanceQuestion);
+
+      // Header Navigation & Sound
+      els.soundToggleBtn.addEventListener("click", () => {
+        sfx.muted = !sfx.muted;
+        updateSoundIcon();
+        savePersistedData();
+        if (!sfx.muted) sfx.tap();
+      });
+
+      els.headerMistakeBtn.addEventListener("click", () => {
+        sfx.tap();
+        showMistakeBankModal();
+      });
+
+      const confirmReturnLobby = () => {
+        if (!els.playView.classList.contains("hidden")) {
+          openModal({
+            title: "Leave Current Session?",
+            bodyHtml: `<p>Your current streak and unsaved session progress will end, though any mistakes already recorded remain saved in your Mistake Bank.</p>`,
+            buttons: [
+              {
+                label: "Keep Playing",
+                className: "tactile-btn px-4 py-2 rounded-xl bg-arena-surface text-slate-200 font-bold text-sm"
+              },
+              {
+                label: "Exit to Lobby",
+                className: "tactile-btn px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm",
+                onClick: () => switchScreen("lobby")
+              }
+            ]
+          });
+        } else {
+          switchScreen("lobby");
+        }
+      };
+
+      els.headerHomeBtn.addEventListener("click", confirmReturnLobby);
+      els.abortRunBtn.addEventListener("click", confirmReturnLobby);
+
+      // Results Actions
+      els.resDrillMissedBtn.addEventListener("click", () => {
+        const missedDeck = QUESTION_BANK.filter(q => state.sessionMissedIds.includes(q.id));
+        if (missedDeck.length > 0) startSession(missedDeck, true);
+      });
+      els.resPlayAgainBtn.addEventListener("click", () => startSession());
+      els.resLobbyBtn.addEventListener("click", () => switchScreen("lobby"));
+
+      // Modal Close
+      els.modalCloseX.addEventListener("click", closeModal);
+      els.customModalOverlay.addEventListener("click", e => {
+        if (e.target === els.customModalOverlay) closeModal();
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener("keydown", e => {
+        // Ignore if modal is open or user is typing in input field
+        if (!els.customModalOverlay.classList.contains("hidden")) {
+          if (e.key === "Escape") closeModal();
+          return;
+        }
+        if (els.playView.classList.contains("hidden")) return;
+        if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+        const q = state.deck[state.currentIndex];
+        if (!q) return;
+
+        // If already answered, Enter or Space advances to next question
+        if (state.answered) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            advanceQuestion();
+          }
+          return;
+        }
+
+        const key = e.key.toLowerCase();
+
+        if (q.type === "tf") {
+          if (key === "t" || key === "1") {
+            e.preventDefault();
+            handleAnswerSubmit("True");
+          } else if (key === "f" || key === "2") {
+            e.preventDefault();
+            handleAnswerSubmit("False");
+          }
+        } else if (q.type === "mc") {
+          if (key === "a" || key === "1") {
+            e.preventDefault();
+            handleAnswerSubmit("A");
+          } else if (key === "b" || key === "2") {
+            e.preventDefault();
+            handleAnswerSubmit("B");
+          } else if (key === "c" || key === "3") {
+            e.preventDefault();
+            handleAnswerSubmit("C");
+          }
+        } else if (q.type === "fb" && state.blankTapMode) {
+          const idx = parseInt(key, 10) - 1;
+          if (idx >= 0 && idx < state.currentChips.length) {
+            e.preventDefault();
+            handleAnswerSubmit(state.currentChips[idx]);
+          }
+        }
+      });
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPersistedData();
+      updateSoundIcon();
+      populateChapterDropdown();
+      syncLobbyUI();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
